@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# photoshop launcher. runs photoshop 2021 in an airgapped wineprefix
+# using phials' adobe-patched wine binary.
+#
+# airgap = wine runs inside a network namespace with only loopback up.
+# blocks external network (adobe analytics, license calls home, etc.)
+# but allows 127.0.0.1 for adobe's internal IPC between processes.
+#
+# also forces X11 over wayland (wine's wayland driver has CEF deadlock
+# issues with photoshop) and disables ntsync (experimental wine-tkg
+# kernel sync that breaks photoshop).
+#
+# logs stderr+stdout to /tmp/photoshop.log (overwrites each launch).
+# copy this file to ~/.local/bin/photoshop and chmod +x it.
+
+set -euo pipefail
+
+WINE_BIN="${WINE_BIN:-$HOME/.local/share/wine-phials/bleeding-edge-local/files/bin-wow64/wine}"
+PFX="${WINEPREFIX:-$HOME/.wine-photoshop-pge}"
+EXE='C:\Program Files\Adobe\Adobe Photoshop 2021\Photoshop.exe'
+
+LOG=/tmp/photoshop.log
+echo "=== photoshop launch $(date '+%F %T') ===" > "$LOG"
+
+# force X11 over wayland
+unset WAYLAND_DISPLAY
+
+exec unshare --net --user --map-root-user --fork \
+    env "WINEPREFIX=$PFX" \
+        "WINEARCH=win64" \
+        "DISPLAY=${DISPLAY:-:0}" \
+        "XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" \
+        "HOME=$HOME" \
+        "PATH=$PATH" \
+        "WINENTSYNC=0" \
+        "WINEFSYNC=1" \
+    bash -c 'ip link set lo up && exec "$1" "${@:2}"' _ "$WINE_BIN" "$EXE" "$@" \
+    >> "$LOG" 2>&1

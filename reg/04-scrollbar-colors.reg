@@ -1,0 +1,26 @@
+REGEDIT4
+
+; defense-in-depth scrollbar rail (track) colour for photoshop's dark UI.
+; only relevant if patch_uxtheme_scrollbar.py somehow fails to apply.
+; with that patch, wine never paints the rail at all and these values
+; are never read. if the patch is bypassed, wine falls through to user32's
+; SCROLL_DrawInterior which paints the rail like this:
+;
+;     COLORREF bk = GetSysColor(COLOR_3DHILIGHT);
+;     if (bk == GetSysColor(COLOR_WINDOW))
+;         hBrush = SYSCOLOR_Get55AABrush();           ; <- dithered, looks white
+;     else
+;         hBrush = GetSysColorBrush(COLOR_SCROLLBAR); ; <- the one we want
+;
+; both COLOR_3DHILIGHT (ButtonHilight) and COLOR_WINDOW (Window) default
+; to pure white (255 255 255), so the equality is true and the 55AA
+; pattern brush wins and the rail appears solid white. setting
+; ButtonHilight to 254 254 254 breaks the equality (visually
+; indistinguishable) so the else branch is taken and COLOR_SCROLLBAR is
+; read.
+;
+; #393939 (57 57 57) matches photoshop's own dark rail colour.
+
+[HKEY_CURRENT_USER\Control Panel\Colors]
+"ButtonHilight"="254 254 254"
+"Scrollbar"="57 57 57"

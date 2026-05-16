@@ -1,0 +1,16 @@
+REGEDIT4
+
+; required. without this photoshop's RtlGetVersion check rejects the prefix.
+; wine 10.0 base (phials' bleeding-edge-local) defaults to windows XP /
+; server 2003. photoshop 2021 needs win10 1809 (build 17763) or higher.
+
+[HKEY_CURRENT_USER\Software\Wine]
+"Version"="win10"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion]
+"CurrentVersion"="10.0"
+"CurrentBuild"="19045"
+"CurrentBuildNumber"="19045"
+"ProductName"="Windows 10 Pro"
+"ReleaseId"="2009"
+"CSDVersion"=""

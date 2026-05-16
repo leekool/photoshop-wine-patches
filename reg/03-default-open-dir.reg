@@ -1,0 +1,16 @@
+REGEDIT4
+
+; seed file→open's default directory to $HOME for a fresh prefix.
+; the `__HOME__` placeholder is expanded by apply-tweaks.sh to the wine
+; Z:-drive path for the current $HOME (e.g. `Z:\\home\\<user>\\`).
+; wine's Z: drive maps to linux `/` by default in the prefix's dosdevices.
+;
+; photoshop overwrites this on close to the last-visited dir, so
+; subsequent launches start wherever the user last browsed (the usual
+; "remember last location" behaviour). this .reg only matters the first
+; time apply-tweaks.sh runs on a fresh prefix, where photoshop would
+; otherwise default to its wine-fake C:\users\... path.
+; re-running apply-tweaks.sh re-seeds the value back to $HOME.
+
+[HKEY_CURRENT_USER\Software\Adobe\Photoshop\150.0\VisitedDirs]
+"STARTUPIMAGEDIRECTORY"="__HOME__"
